@@ -10,15 +10,12 @@ function stop(msg) { process.stderr.write('【保護清單】動手前檢查自�
 
 let L;
 try { L = require('./lib'); } catch (e) { stop('讀不到設定或共用程式：' + e.message); }
-const { ROOT, config: C, esc, rel, key, registry, marks, rowIds, unlocked, testNames, isSelf, isKitCode, isCode, selfPaths } = L;
+const { ROOT, config: C, esc, rel, key, registry, marks, rowIds, unlocked, testNames, isSelf, isKitCode, isCode, selfPaths, hooksOff, LOCAL_SETTINGS } = L;
 const giveUp = msg => { if (C.failClosed) stop(msg); process.exit(0); };
 
 let raw = '';
 process.stdin.setEncoding('utf8');
 process.stdin.on('data', d => { raw += d; }).on('end', () => { try { main(); } catch (e) { giveUp(e.message); } });
-
-// 設定檔裡有沒有把所有 hook 關掉（Claude Code 的 disableAllHooks）。JSON 讀不懂就退回比對文字
-const hooksOff = s => { try { return !!JSON.parse(String(s || '{}').replace(/^\uFEFF/, '')).disableAllHooks; } catch (e) { return /"disableAllHooks"\s*:\s*true/.test(s); } };
 
 function main() {
   let ev;
@@ -44,7 +41,7 @@ function main() {
     const before = cur(path.resolve(ROOT, String(file)));
     after = String(after(before == null ? '' : before));
     // 關掉所有 hook 的設定：檔案本來不存在也要看（settings.local.json 常常是新寫的）
-    if ([key(C.settingsFile), key('.claude/settings.local.json')].includes(k) && hooksOff(after) && !hooksOff(before) && !open.has(C.selfId)) problems.push(r + ' 會關掉所有 hook（disableAllHooks），動手前檢查也會停');
+    if ([key(C.settingsFile), key(LOCAL_SETTINGS)].includes(k) && hooksOff(after) && !hooksOff(before) && !open.has(C.selfId)) problems.push(r + ' 會關掉所有 hook（disableAllHooks），動手前檢查也會停');
     if (before == null) return;
     [...marks(before)].filter(p => !marks(after).has(p) && !open.has(p) && isListed(p, r))
       .forEach(p => problems.push(r + ' 會拿掉記號「' + C.markPrefix + p + '」'));
@@ -90,6 +87,8 @@ function main() {
         if (isSelf(r) && !open.has(C.selfId)) problems.push('指令會刪掉或搬走這套工具自己的檔案 ' + r);
       });
     });
+    // 用指令關掉所有 hook：只認得「直接把 disableAllHooks 設成 true 寫在指令裡」這種明顯的寫法，換個寫法就看不到（提交前檢查會再看一次設定檔）
+    if (/disableAllHooks[\\"'\s]*[:=]\s*\$?true/i.test(cmd) && /\.claude|--settings/i.test(cmd) && !/\bgit\b[^\n]*\bcommit\b/.test(cmd) && !open.has(C.selfId)) problems.push('指令會關掉所有 hook（disableAllHooks），動手前檢查也會停');
     // 關掉或換掉提交前檢查：任何一段提到 core.hooksPath，只有「設成正確的路徑」和「只是查看」放行
     const hooks = C.hooksDir.replace(/\/$/, '');
     const okSet = new RegExp('^git\\s+config\\s+(--local\\s+)?core\\.hooksPath\\s+' + esc(hooks) + '/?$', 'i');

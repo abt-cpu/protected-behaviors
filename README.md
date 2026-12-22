@@ -94,7 +94,7 @@ AI 修甲的時候，常常順手改掉乙。乙是三個星期前使用者回�
 - 跳過提交前檢查，它擋 `--no-verify`、`-n`、改 `core.hooksPath`。但 `git merge`、`rebase`、`cherry-pick` 產生的提交本來就不跑 pre-commit。
 - **hook 沒跑起來就等於沒有第一道，而且不會有任何提示。** 找不到 node、路徑寫錯、設定檔格式錯，Claude Code 都當成「不擋」。在 Windows 上 `.claude/settings.json` 裡的 `$CLAUDE_PROJECT_DIR` 寫法能不能用，跟你的環境有關。所以安裝後一定要實際試一次。
 - `.claude/settings.json` 只檢查裡面還有沒有 `guard.js` 這幾個字。把攔截的工具範圍改小，它不會發現。
-- Claude Code 有一個 `disableAllHooks` 設定，打開就會停掉所有 hook，包括第一道。AI 用 Edit、MultiEdit、Write 把它寫進專案的 `.claude/settings.json` 或 `.claude/settings.local.json` 會被擋；用指令寫檔、或啟動時帶 `--settings` 參數就擋不到。
+- Claude Code 有一個 `disableAllHooks` 設定，打開就會停掉所有 hook，包括第一道。AI 用 Edit、MultiEdit、Write 把它寫進專案的 `.claude/settings.json` 或 `.claude/settings.local.json` 會被擋。用指令改，只認得直接把 `disableAllHooks` 和 `true` 寫在指令裡的明顯寫法，換個寫法就擋不到。hook 一旦被關掉，第一道守不了自己；`check.js` 會在提交前再看這兩個檔，有打開就擋下提交。家目錄的設定、啟動時帶 `--settings` 參數，`check.js` 看不到。
 
 **第二道（提交前檢查）：**
 

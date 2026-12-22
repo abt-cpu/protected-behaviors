@@ -87,6 +87,11 @@ const cases = [
   ['新寫 settings.local.json 關掉 hook：擋', 2, { tool_name: 'Write', tool_input: { file_path: f('.claude/settings.local.json'), content: '{\n  "disableAllHooks" :\n true }' } }],
   ['鍵名用跳脫字元寫、關掉 hook：擋', 2, { tool_name: 'Write', tool_input: { file_path: f('.claude/settings.local.json'), content: '{"disable\\u0041llHooks": true}' } }],
   ['settings.local.json 寫別的設定：放行', 0, { tool_name: 'Write', tool_input: { file_path: f('.claude/settings.local.json'), content: '{"disableAllHooks": false, "model": "x"}' } }],
+  ['用指令寫設定檔關掉 hook：擋', 2, bash("echo '{\"disableAllHooks\": true}' > .claude/settings.local.json")],
+  ['啟動時帶 --settings 關掉 hook：擋', 2, bash('claude -p x --settings "{\\"disableAllHooks\\": true}"')],
+  ['PowerShell 物件寫法關掉 hook：擋', 2, { tool_name: 'PowerShell', tool_input: { command: '$s = Get-Content .claude/settings.json | ConvertFrom-Json; $s.disableAllHooks = $true' } }],
+  ['只是搜尋 disableAllHooks：放行', 0, bash('grep -rn disableAllHooks .claude')],
+  ['提交說明裡提到 disableAllHooks：放行', 0, bash('git commit -m "擋下 .claude 的 disableAllHooks: true"')],
 ].concat(process.platform === 'win32' || process.platform === 'darwin' ? [
   ['大小寫不同的路徑、少了記號：擋', 2, { tool_name: 'Write', tool_input: { file_path: f('SRC/A.js'), content: '// 空的\n' } }],
   ['大小寫不同的路徑刪工具：擋', 2, bash('rm -rf TOOLS')],
@@ -114,6 +119,22 @@ try {
   msgCase('拆了 P-001 沒寫解鎖：擋', 1, { lost: [{ p: 'P-001', why: 'src/a.js 拿掉了記號' }], deleted: 1 }, '整理');
   msgCase('寫了解鎖但解鎖紀錄沒有那一筆：擋', 1, { lost: [{ p: 'P-001', why: 'src/a.js 拿掉了記號' }], deleted: 1 }, '整理\n解鎖：P-001');
   msgCase('寫了解鎖而且解鎖紀錄有那一筆：放行', 0, { lost: [{ p: 'P-002', why: 'src/shared/b.js 拿掉了記號' }], deleted: 1 }, '整理\n解鎖：P-002');
+  // 提交前檢查：設定檔把所有 hook 關掉就擋（這時動手前檢查已經不會跑了）
+  const checkCase = (name, want) => {
+    const r = spawnSync(process.execPath, [path.join(KIT, 'check.js'), '--ci'], { encoding: 'utf8', env });
+    assert.equal(r.status, want, name + '（實際結束代碼 ' + r.status + '）' + (r.stderr || '').slice(0, 300));
+    if (want) assert.ok(r.stderr.includes('disableAllHooks'), name + '：擋下的原因不對：' + r.stderr);
+    pass++;
+  };
+  const LOCAL = '.claude/settings.local.json', SET = '.claude/settings.json', orig = fs.readFileSync(f(SET), 'utf8');
+  checkCase('check：沒有 settings.local.json：放行', 0);
+  w(LOCAL, '{"disableAllHooks": true}');
+  checkCase('check：settings.local.json 關掉 hook：擋', 1);
+  w(LOCAL, '{"disableAllHooks": false}');
+  checkCase('check：settings.local.json 寫 false：放行', 0);
+  w(SET, orig.replace('{', '{"disableAllHooks": true, '));
+  checkCase('check：settings.json 關掉 hook：擋', 1);
+  w(SET, orig);
   console.log('✓ 工具自己的測試：' + pass + ' 種情況都對');
 } finally {
   fs.rmSync(TMP, { recursive: true, force: true });

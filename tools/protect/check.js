@@ -3,7 +3,7 @@
 // 放進打包、部署前的自動化步驟時加 --ci：node tools/protect/check.js --ci
 // 注意：讀的是資料夾裡現在的檔案，不是「這次要提交的內容」。只提交一部分修改時兩者可能不一樣
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
-const { ROOT, config: C, registry, marks, isCode, slash } = require('./lib');
+const { ROOT, config: C, registry, marks, isCode, slash, hooksOff, LOCAL_SETTINGS } = require('./lib');
 const read = f => { const p = path.join(ROOT, f); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null; };
 const bad = [], rows = registry();
 if (rows.length < C.minRows) bad.push('登記表只讀到 ' + rows.length + ' 項（設定的下限是 ' + C.minRows + '）：表格可能被改壞了');
@@ -28,6 +28,8 @@ rows.forEach(r => {
 // 工具本身：動手前檢查有接上、提交前檢查有開
 const settings = read(C.settingsFile) || '';
 if (!/guard\.js/.test(settings)) bad.push(C.settingsFile + ' 沒有接上動手前檢查（' + C.kitDir + 'guard.js）');
+// 所有 hook 被關掉的話，動手前檢查不會跑，也就守不了自己；由這裡補看。檔案不存在就算沒關
+[C.settingsFile, LOCAL_SETTINGS].forEach(f => { if (hooksOff(read(f))) bad.push(f + ' 把所有 hook 關掉了（disableAllHooks），動手前檢查不會跑：請拿掉或改成 false'); });
 const hooks = C.hooksDir.replace(/\/$/, '');
 // 自動化環境（全新下載的版本庫沒有這個設定）加 --ci 跳過這一項
 if (!process.argv.includes('--ci')) {

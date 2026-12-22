@@ -83,4 +83,8 @@ const isSelf = r => selfPaths().some(s => s.endsWith('/') ? key(r).startsWith(ke
 const isKitCode = r => { const k = key(r); return (k.startsWith(key(config.kitDir)) && k !== key(config.mutations)) || k.startsWith(key(config.hooksDir.replace(/\/?$/, '/'))) || k === key('protect.config.json'); };
 const isCode = f => new RegExp('\\.(' + config.codeExt.map(esc).join('|') + ')$', 'i').test(f) && !config.ignoreDirs.some(d => slash(f).startsWith(d)) && !config.ignoreFiles.includes(slash(f).split('/').pop());
 
-module.exports = { ROOT, REG, UNLOCK, config, esc, rel, key, slash, registry, marks, rowIds, unlocked, testNames, selfPaths, isSelf, isKitCode, isCode };
+// 設定檔裡有沒有把所有 hook 關掉（Claude Code 的 disableAllHooks）。JSON 讀不懂就退回比對文字
+const hooksOff = s => { try { return !!JSON.parse(String(s || '{}').replace(/^\uFEFF/, '')).disableAllHooks; } catch (e) { return /"disableAllHooks"\s*:\s*true/.test(s); } };
+const LOCAL_SETTINGS = '.claude/settings.local.json';   // 個人設定，優先順序比專案設定高
+
+module.exports = { hooksOff, LOCAL_SETTINGS, ROOT, REG, UNLOCK, config, esc, rel, key, slash, registry, marks, rowIds, unlocked, testNames, selfPaths, isSelf, isKitCode, isCode };
