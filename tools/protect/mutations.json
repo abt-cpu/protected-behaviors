@@ -1,0 +1,23 @@
+[
+  {
+    "id": "P-001",
+    "file": "src/loan.js",
+    "find": "if (member.borrowed.length >= MAX_BOOKS) return",
+    "replace": "if (false) return",
+    "test": "node test/run.js"
+  },
+  {
+    "id": "P-002",
+    "file": "src/loan.js",
+    "find": "if (member.overdue > 0) return",
+    "replace": "if (false) return",
+    "test": "node test/run.js"
+  },
+  {
+    "id": "P-003",
+    "file": "src/loan.js",
+    "find": "return { id: member.id, borrowed: member.borrowed.slice() };",
+    "replace": "return { id: member.id, phone: member.phone, borrowed: member.borrowed.slice() };",
+    "test": "node test/run.js"
+  }
+]

@@ -1,0 +1,2 @@
+# 提交前檢查的腳本要用 LF 換行，不然在某些環境跑不起來
+.githooks/* text eol=lf

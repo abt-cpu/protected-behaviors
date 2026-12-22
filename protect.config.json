@@ -1,0 +1,18 @@
+{
+  "registry": "docs/受保護的行為.md",
+  "unlockLog": "docs/解鎖紀錄.md",
+  "guideDoc": "docs/AI開發守則.md",
+  "markPrefix": "保護：",
+  "unlockingText": "狀態：解鎖中",
+  "unlockWord": "解鎖：",
+  "deletionTitle": "這次刪掉的東西",
+  "bigDelete": 30,
+  "minRows": 1,
+  "selfId": "P-000",
+  "ignoreDirs": ["docs/", "node_modules/"],
+  "mutations": "tools/protect/mutations.json",
+  "mutationReport": "docs/保護實測.md",
+  "deletionReportDir": "docs/刪除報表",
+  "testFailLine": "^\\s*(✗|✖|not ok|FAIL)",
+  "failClosed": true
+}

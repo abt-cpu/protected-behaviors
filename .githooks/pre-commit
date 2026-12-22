@@ -1,0 +1,4 @@
+#!/bin/sh
+# 保護清單：提交前檢查（第二道）。受保護的行為都還在、記下這次拆了什麼
+node tools/protect/check.js || exit 1
+node tools/protect/diffcheck.js staged || exit 1
